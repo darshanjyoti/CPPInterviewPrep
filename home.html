@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>C++ Senior Interview Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f6f8;
+        }
+
+        h1 { color: #222; }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 8px 12px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        select {
+            padding: 5px;
+            margin-right: 10px;
+        }
+
+        .learned {
+            color: green;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>C++ Senior Interview Simulator</h1>
+
+<div class="card">
+    <label><strong>Select Category:</strong></label>
+    <select id="category">
+        <option value="All">All</option>
+        <option value="Core">Core</option>
+        <option value="Memory">Memory</option>
+        <option value="STL">STL</option>
+        <option value="Concurrency">Concurrency</option>
+        <option value="Design">Design</option>
+        <option value="Advanced">Advanced</option>
+    </select>
+
+    <label><strong>Select Type:</strong></label>
+    <select id="type">
+        <option value="All">Mixed</option>
+        <option value="Theory">Theory</option>
+        <option value="Implementation">Implementation</option>
+    </select>
+
+    <br><br>
+    <button onclick="generateQuestions()">Start Interview Round</button>
+    <button onclick="resetProgress()">Reset Progress</button>
+</div>
+
+<div class="section">
+    <h2>Interview Questions</h2>
+    <div id="questions"></div>
+</div>
+
+<div class="section">
+    <h2>Learned Topics</h2>
+    <div id="learned"></div>
+</div>
+
+<script>
+const questions = [
+    // Theory
+{ name: "Rule of 3", category: "Core", type: "Theory" },
+{ name: "Rule of 5", category: "Core", type: "Theory" },
+{ name: "Rule of 0", category: "Core", type: "Theory" },
+{ name: "Copy constructor vs Move constructor", category: "Core", type: "Theory" },
+{ name: "Move semantics implementation", category: "Core", type: "Theory" },
+{ name: "Lvalue vs Rvalue", category: "Core", type: "Theory" },
+{ name: "Const correctness", category: "Core", type: "Theory" },
+{ name: "Mutable keyword", category: "Core", type: "Theory" },
+{ name: "Explicit keyword", category: "Core", type: "Theory" },
+{ name: "Virtual destructor", category: "Core", type: "Theory" },
+{ name: "Virtual table (vtable) mechanism", category: "Core", type: "Theory" },
+{ name: "Object slicing", category: "Core", type: "Theory" },
+{ name: "Diamond problem", category: "Core", type: "Theory" },
+{ name: "Multiple inheritance", category: "Core", type: "Theory" },
+{ name: "dynamic_cast", category: "Core", type: "Theory" },
+{ name: "static_cast vs reinterpret_cast", category: "Core", type: "Theory" },
+{ name: "Friend keyword", category: "Core", type: "Theory" },
+{ name: "Inline functions", category: "Core", type: "Theory" },
+{ name: "Defaulted & Deleted functions", category: "Core", type: "Theory" },
+
+// Implementation
+{ name: "Overload << operator for custom class", category: "Core", type: "Implementation" },
+{ name: "Write class with deep copy", category: "Core", type: "Implementation" },
+{ name: "Create class with deleted copy but movable", category: "Core", type: "Implementation" },
+
+/* ===========================
+   2️⃣ Memory & Resource Management
+=========================== */
+
+// Theory
+{ name: "RAII", category: "Memory", type: "Theory" },
+{ name: "Stack vs Heap", category: "Memory", type: "Theory" },
+{ name: "Alignment & padding", category: "Memory", type: "Theory" },
+{ name: "Memory fragmentation", category: "Memory", type: "Theory" },
+{ name: "Placement new", category: "Memory", type: "Theory" },
+{ name: "new vs malloc", category: "Memory", type: "Theory" },
+{ name: "delete vs free", category: "Memory", type: "Theory" },
+{ name: "Custom allocator concept", category: "Memory", type: "Theory" },
+{ name: "Memory pools", category: "Memory", type: "Theory" },
+{ name: "Dangling pointer", category: "Memory", type: "Theory" },
+{ name: "Double delete", category: "Memory", type: "Theory" },
+{ name: "Smart pointer internals", category: "Memory", type: "Theory" },
+{ name: "shared_ptr control block", category: "Memory", type: "Theory" },
+{ name: "weak_ptr purpose", category: "Memory", type: "Theory" },
+
+// Implementation
+{ name: "Implement unique_ptr", category: "Memory", type: "Implementation" },
+{ name: "Implement shared_ptr", category: "Memory", type: "Implementation" },
+{ name: "Implement reference counting", category: "Memory", type: "Implementation" },
+{ name: "Implement custom smart pointer", category: "Memory", type: "Implementation" },
+{ name: "Implement simple memory pool", category: "Memory", type: "Implementation" },
+{ name: "Detect memory leak logic", category: "Memory", type: "Implementation" },
+
+/* ===========================
+   3️⃣ STL & Templates
+=========================== */
+
+// Theory
+{ name: "Vector growth strategy", category: "STL", type: "Theory" },
+{ name: "Iterator invalidation rules", category: "STL", type: "Theory" },
+{ name: "Custom comparator", category: "STL", type: "Theory" },
+{ name: "unordered_map internals", category: "STL", type: "Theory" },
+{ name: "Hash collisions", category: "STL", type: "Theory" },
+{ name: "emplace vs push_back", category: "STL", type: "Theory" },
+{ name: "Lambda capture", category: "STL", type: "Theory" },
+{ name: "std::function internals", category: "STL", type: "Theory" },
+{ name: "Template specialization", category: "STL", type: "Theory" },
+{ name: "Partial specialization", category: "STL", type: "Theory" },
+{ name: "SFINAE", category: "STL", type: "Theory" },
+{ name: "Concepts (C++20)", category: "STL", type: "Theory" },
+{ name: "Variadic templates", category: "STL", type: "Theory" },
+{ name: "CRTP", category: "STL", type: "Theory" },
+
+// Implementation
+{ name: "Implement vector", category: "STL", type: "Implementation" },
+{ name: "Implement stack using two queues", category: "STL", type: "Implementation" },
+{ name: "Implement queue using two stacks", category: "STL", type: "Implementation" },
+{ name: "Implement custom hash function", category: "STL", type: "Implementation" },
+{ name: "Implement LRU Cache", category: "STL", type: "Implementation" },
+
+/* ===========================
+   4️⃣ Multithreading & Concurrency
+=========================== */
+
+// Theory
+{ name: "Thread lifecycle", category: "Concurrency", type: "Theory" },
+{ name: "Mutex", category: "Concurrency", type: "Theory" },
+{ name: "Recursive mutex", category: "Concurrency", type: "Theory" },
+{ name: "Deadlock", category: "Concurrency", type: "Theory" },
+{ name: "Livelock", category: "Concurrency", type: "Theory" },
+{ name: "Race condition", category: "Concurrency", type: "Theory" },
+{ name: "Condition variable", category: "Concurrency", type: "Theory" },
+{ name: "Atomic operations", category: "Concurrency", type: "Theory" },
+{ name: "Memory model", category: "Concurrency", type: "Theory" },
+{ name: "std::future", category: "Concurrency", type: "Theory" },
+{ name: "std::promise", category: "Concurrency", type: "Theory" },
+{ name: "Thread pool concept", category: "Concurrency", type: "Theory" },
+{ name: "Lock-free programming basics", category: "Concurrency", type: "Theory" },
+
+// Implementation
+{ name: "Producer-consumer problem", category: "Concurrency", type: "Implementation" },
+{ name: "Thread-safe singleton", category: "Concurrency", type: "Implementation" },
+{ name: "Thread-safe queue", category: "Concurrency", type: "Implementation" },
+{ name: "Implement thread pool", category: "Concurrency", type: "Implementation" },
+{ name: "Build thread-safe logger", category: "Concurrency", type: "Implementation" },
+
+/* ===========================
+   5️⃣ System Design / LLD
+=========================== */
+
+{ name: "Design Elevator System", category: "Design", type: "Implementation" },
+{ name: "Design Parking Lot System", category: "Design", type: "Implementation" },
+{ name: "Design Logging Framework", category: "Design", type: "Implementation" },
+{ name: "Design LRU Cache", category: "Design", type: "Implementation" },
+{ name: "Event-driven architecture design", category: "Design", type: "Theory" },
+{ name: "Plugin architecture design", category: "Design", type: "Theory" },
+{ name: "Cross-platform abstraction layer", category: "Design", type: "Theory" },
+{ name: "Rate limiter design", category: "Design", type: "Implementation" },
+{ name: "Connection pool design", category: "Design", type: "Implementation" },
+{ name: "Thread-safe cache design", category: "Design", type: "Implementation" },
+
+/* ===========================
+   6️⃣ Advanced / Deep C++
+=========================== */
+
+{ name: "ABI", category: "Advanced", type: "Theory" },
+{ name: "Name mangling", category: "Advanced", type: "Theory" },
+{ name: "Linker vs Compiler", category: "Advanced", type: "Theory" },
+{ name: "Static vs Dynamic linking", category: "Advanced", type: "Theory" },
+{ name: ".so / .dll loading", category: "Advanced", type: "Theory" },
+{ name: "Symbol resolution", category: "Advanced", type: "Theory" },
+{ name: "ODR (One Definition Rule)", category: "Advanced", type: "Theory" },
+{ name: "Undefined behavior", category: "Advanced", type: "Theory" },
+{ name: "constexpr", category: "Advanced", type: "Theory" },
+{ name: "Coroutines (C++20)", category: "Advanced", type: "Theory" },
+{ name: "Move vs Copy Elision", category: "Advanced", type: "Theory" },
+{ name: "NRVO", category: "Advanced", type: "Theory" },
+{ name: "std::launder", category: "Advanced", type: "Theory" },
+{ name: "Alignment issues", category: "Advanced", type: "Theory" },
+{ name: "Exception safety guarantees", category: "Advanced", type: "Theory" }
+];
+
+function getLearned() {
+    return JSON.parse(localStorage.getItem("learnedCpp")) || [];
+}
+
+function saveLearned(data) {
+    localStorage.setItem("learnedCpp", JSON.stringify(data));
+}
+
+function generateQuestions() {
+    const category = document.getElementById("category").value;
+    const type = document.getElementById("type").value;
+    const learned = getLearned();
+
+    let filtered = questions.filter(q => !learned.includes(q.name));
+
+    if (category !== "All") {
+        filtered = filtered.filter(q => q.category === category);
+    }
+
+    if (type !== "All") {
+        filtered = filtered.filter(q => q.type === type);
+    }
+
+    if (filtered.length === 0) {
+        alert("No more questions available in this selection!");
+        return;
+    }
+
+    shuffle(filtered);
+
+    const selected = filtered.slice(0, 2);
+
+    const container = document.getElementById("questions");
+    container.innerHTML = "";
+
+    selected.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+            <strong>${q.name}</strong><br>
+            Category: ${q.category} | Type: ${q.type}<br>
+            <button onclick="markLearned('${q.name}')">Mark as Learned</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function markLearned(name) {
+    const learned = getLearned();
+    if (!learned.includes(name)) {
+        learned.push(name);
+        saveLearned(learned);
+    }
+    displayLearned();
+    generateQuestions();
+}
+
+function displayLearned() {
+    const learned = getLearned();
+    const container = document.getElementById("learned");
+    container.innerHTML = "";
+
+    learned.forEach(q => {
+        const div = document.createElement("div");
+        div.className = "card learned";
+        div.innerText = q;
+        container.appendChild(div);
+    });
+}
+
+function resetProgress() {
+    localStorage.removeItem("learnedCpp");
+    displayLearned();
+    document.getElementById("questions").innerHTML = "";
+}
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+displayLearned();
+</script>
+
+</body>
+</html>
